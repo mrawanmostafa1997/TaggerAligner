@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+	<AddIn Type="Application">
+		<Name>HESCOExporter-Plugin</Name>
+		<Assembly>HESCOExporter.dll</Assembly>
+		<FullClassName>HESCOExporter.HESCOApp</FullClassName>
+		<ClientId>
+			436378B2-0ECA-46A1-A926-E492F82C57DC
+		</ClientId>
+		<VendorId>HESCO</VendorId>
+		<VendorDescription>HESCO</VendorDescription>
+	</AddIn>
+</RevitAddIns>

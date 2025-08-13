@@ -1,0 +1,852 @@
+﻿<Window x:Class="HESCOExporter.View.ZFPView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+        xmlns:local="clr-namespace:HESCOExporter.View"
+        mc:Ignorable="d" Height="635" Width="900" WindowStartupLocation="CenterOwner"  WindowStyle="SingleBorderWindow" ResizeMode="NoResize">
+    <Window.Resources>
+
+
+
+        <!-- Button Style -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#FF0057A7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="#40000000"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Border Style -->
+        <Style TargetType="Border">
+            <Setter Property="Background" Value="#FF0057A7"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#80000000"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TextBox Style -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#FFF5F5F5"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderBrush" Value="LightGray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Label Style -->
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+
+            <!-- General Border -->
+            <Border BorderBrush="Gray" BorderThickness="2" CornerRadius="10">
+                <StackPanel>
+                    <!--<Button Width="30" HorizontalContentAlignment="Center" HorizontalAlignment="Right"  Name="close" Click="close_Click"  Foreground="Black" Background="#fff" Height="25" >X</Button>-->
+
+                    <Grid>
+
+                        <TabControl Background="White">
+
+
+                            <TabItem Header="Export DWF/DWFx">
+                                <StackPanel Background="WhiteSmoke" Margin="10">
+                                    <!-- Export Settings -->
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="512">
+                                        <StackPanel>
+                                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Margin="10">
+                                                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Height="55">
+                                                    <StackPanel Orientation="Horizontal" Margin="10">
+                                                        <Label Content="DWF" />
+                                                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkDWFRvtLnksExtEvtModel.ExportDWF}"/>
+                                                        <Label Content="DWFX" />
+                                                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkDWFRvtLnksExtEvtModel.ExportDWFx}"/>
+                                                        <Label Content="Include Links" />
+                                                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkDWFRvtLnksExtEvtModel.ExportLinks}"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                            </StackPanel>
+
+                          
+
+                                        </StackPanel>
+
+                                    </Border>
+
+
+                                    <!-- ListView Sections -->
+                                    <StackPanel Orientation="Horizontal">
+                                        <Label>Search By View</Label>
+                                        <TextBox KeyUp="searchByView_KeyUp" LostFocus="searchByView_LostFocus" Name="searchByView" Width="300"></TextBox>
+                                        <Label>Search By Sheet</Label>
+                                        <TextBox KeyUp="searchBySheet_KeyUp"  LostFocus="searchBySheet_LostFocus" Name="searchBySheet" Width="300" ></TextBox>
+                                    </StackPanel>
+                              
+                                    <StackPanel Orientation="Horizontal" Margin="10">
+                                        <!-- File Path Section -->
+                                        <StackPanel Height="162">
+                                            <Button Content="Open Current File Location" Command="{Binding OpenModelpathCommand}" />
+                                            <Button Name="DWFsavein" Content="Save Location" Click="DWFsavein_Click" />
+                                            <Button Name="checkSelected" Content="Check / unCheck All Selected" Click="checkSelected_Click" />
+                                            <Button Content="Export" Command="{Binding AddDWFRvtLnkCommand}" />
+                                        </StackPanel>
+
+                                        <!-- ListView for Views -->
+                                        <ListView x:Name="viewlst" Foreground="Black" Height="162" Width="300"
+                                          ItemsSource="{Binding LinkDWFRvtLnksExtEvtModel.ViewModels}" 
+                                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Label Content="{Binding View.Title}"/>
+                                                        <CheckBox VerticalAlignment="Center" VerticalContentAlignment="Center" HorizontalAlignment="Right" HorizontalContentAlignment="Center" IsChecked="{Binding isSelected}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+
+                                        <!-- ListView for Sheets -->
+                                        <ListView x:Name="sheetlst" Foreground="Black" Height="163" Width="300"
+                                          ItemsSource="{Binding LinkDWFRvtLnksExtEvtModel.SheetModels}" 
+                                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Label Content="{Binding viewSheet.Title}"/>
+                                                        <CheckBox HorizontalAlignment="Right" HorizontalContentAlignment="Right" VerticalAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding isSelected}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Margin="10"  Orientation="Vertical" Width="334">
+                                            <!-- Hesco Text -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <!-- Tagline -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <!-- Company Profile -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <!-- Copyright Notice -->
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0" Width="456">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Export IFC">
+                                <StackPanel Background="WhiteSmoke" Margin="10">
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="540">
+                                        <StackPanel Orientation="Vertical" Margin="5">
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Single Mode File"/>
+
+                                                    <Label Content="Export Current Document Only" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkIFCRvtLnksExtEvtModel.ExportCurrentOnly}" />
+                                                    <Label Content="Current View" Margin="10,0,0,0"/>
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkIFCRvtLnksExtEvtModel.ExportCurrentView}" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Common options"/>
+                                                    <Label Content="Include Links" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkIFCRvtLnksExtEvtModel.ExportLinks}" />
+                                                    <Label Content="Use IFC View" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkIFCRvtLnksExtEvtModel.IsIFCView}" />
+      
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Margin="10,0,0,0">
+                                                    <Label Content="Multiple Mode Files"/>
+
+
+                                                    <Label Content="Export Sites"/>
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkIFCRvtLnksExtEvtModel.ExportSites}" />
+                                                    <!--<Label Content="Separator" Margin="10,0,0,0"/>
+                                                    <TextBox MinWidth="50" VerticalAlignment="Center" Text="{Binding LinkIFCRvtLnksExtEvtModel.Splitter}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                                                        <Label Content="Division Number" />
+                                                        <Slider Width="198" Height="25" Orientation="Horizontal" 
+                                                IsSnapToTickEnabled="True" Maximum="10" TickPlacement="BottomRight"
+                                                AutoToolTipPlacement="BottomRight" AutoToolTipPrecision="1"
+                                                Ticks="0,1,2,3,4,5,6,7,8,9,10"
+                                                Value="{Binding LinkIFCRvtLnksExtEvtModel.Division}" />
+                                                    </StackPanel>-->
+                                                </StackPanel>
+
+
+                                            </Border>
+
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label>Place your folder path here (option1)</Label>
+                                                <TextBox Name="SearchFolderPath" KeyUp="SearchFolderPath_KeyUp" Width="270">Search ...</TextBox>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button Name="IFCfollowPath" Content="By Paths File (option1)" Click="IFCfollowPath_Click"  />
+                                        <Button Name="IFCfollowfolder" Content="By Folder Path (option2)" Click="IFCfollowfolder_Click"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="10"  Width="794" Orientation="Horizontal" >
+                                        <StackPanel Margin="0,0,10,0" Height="241">
+
+                                            <Button Name="IFCSavein" Content="Save Location" Click="IFCSavein_Click" />
+                                            <Button Name="IFCDelete" Content="Delete Link Path" Click="IFCDelete_Click" />
+                                            <Button Content="Export IFCs" Command="{Binding AddIFCRvtLnkCommand}" />
+                                        </StackPanel>
+                                        <ListView x:Name="ifclst" Foreground="Black" Height="216" Width="628" Margin="10"
+                                          ItemsSource="{Binding AddIFCLinksPathesExtEvtModel.SelectedFiles}" VerticalAlignment="Top"
+                                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                                        </ListView>
+
+                                    </StackPanel>
+
+
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Orientation="Vertical">
+                                            <!-- Hesco Text -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <!-- Tagline -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <!-- Company Profile -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Copyright Notice -->
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+
+
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Export NWC">
+                                <StackPanel  Background="WhiteSmoke"  >
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="578">
+
+                                        <StackPanel Orientation="Vertical" Margin="10">
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label>Single Mode File</Label>
+                                                    <Label>Export Current Document Only</Label>
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkNWCRvtLnksExtEvtModel.ExportCurrentOnly}"/>
+                                                    <Label>Current View</Label>
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkNWCRvtLnksExtEvtModel.ExportCurrentView}"/>
+
+                                                </StackPanel>
+                                            </Border>
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label>Common Option</Label>
+                                                    <Label Content="Use Navisworks View" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkNWCRvtLnksExtEvtModel.IsNavisView}"/>
+                                                    <Label Content="Include Links" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkNWCRvtLnksExtEvtModel.exportLinks}"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Multiple Mode Files" />
+
+
+                                                    <Label Content="Export Site Locations" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkNWCRvtLnksExtEvtModel.ExportSites}"/>
+                                                    <Label Content="Audit Files" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkNWCRvtLnksExtEvtModel.IsAudit}"/>
+
+
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel/>
+                                    <StackPanel Orientation="Horizontal"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label>Place your folder path here (option1)</Label>
+                                                <TextBox Name="NWCSearchFolderPath" KeyUp="NWCSearchFolderPath_KeyUp" Width="300">Search ...</TextBox>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button Name="NWCfollowfolder" Content="files folder (option2)" Click="NWCfollowfolder_Click"  />
+                                        <Button Name="NWCfollowpath" Content="Paths file (option3)" Click="NWCfollowpath_Click"   />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+
+                                        <StackPanel  Height="261">
+
+                                            <Button Name="NWCsavein" Content="Save Location" Click="NWCsavein_Click" />
+                                            <Button Name ="NWCDelete" Content="Delete Revit File Path" Click="NWCDelete_Click" />
+                                            <Button Content="Export NWCs" Command="{Binding AddNWCRvtLnkCommand}"  />
+                                        </StackPanel>
+                                        <ListView x:Name="Rvtlst" Foreground="Black" Height="240" Width="516" Margin="10" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding AddNWCLinksPathesExtEvtModel.SelectedFiles}" >
+
+                                        </ListView>
+
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Orientation="Vertical">
+                                            <!-- Hesco Text -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <!-- Tagline -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <!-- Company Profile -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Copyright Notice -->
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Revit Links">
+                                <StackPanel  Background="WhiteSmoke"  >
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="578">
+
+                                        <StackPanel Orientation="Vertical" Margin="10">
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Link Options" />
+                                                    <Label Content="Relative" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkLLModelsExtEvtModel.IsRelative}"/>
+                                                    <Label VerticalAlignment="Center"  Margin="30 0 0 0" Content="Placement:" />
+
+                                                    <StackPanel Orientation="Horizontal" Margin="10 0 0 0">
+                                                        <RadioButton Margin="5 0 0 0" VerticalAlignment="Center" Checked="shared_Checked"  Name="Shared">Shared</RadioButton>
+                                                        <RadioButton Margin="5 0 0 0" VerticalAlignment="Center" Checked="shared_Checked"  Name="Origin">Origin</RadioButton>
+                                                    </StackPanel>
+
+
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel/>
+                                    <StackPanel Orientation="Horizontal"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label>Place your folder path here (option1)</Label>
+                                                <TextBox Name="RLSearchFolderPath" KeyUp="RLSearchFolderPath_KeyUp" Width="300">Search ...</TextBox>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button Name="LLfollowfolder" Content="files folder (option1)" Click="LLfollowfolder_Click"  />
+                                        <Button Name="LLfollowpath" Content="Paths text file (option2)" Click="LLfollowpath_Click"   />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel  Height="261">
+
+                                            <Button Name ="LLDelete" Content="Delete Revit Link Path" Click="LLDelete_Click" />
+                                            <Button Content="Unload Existed Links" Command="{Binding UnloadRvtLnkCommand}"  />
+                                            <Button Content="Reload Existed Links" Command="{Binding ReloadRvtLnkCommand}"  />
+
+                                            <Button Content="Add Revit Links" Command="{Binding AddLLRvtLnkCommand}"  />
+                                            <!--<Button Content="Export NWCS" Command="{Binding publishRvtLnkCommand}" Width="200" Margin="15"/>-->
+                                        </StackPanel>
+                                        <ListView x:Name="LLRvtlst" Foreground="Black" Height="215" Width="516" Margin="10" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding AddLLModelsExtEvtModel.SelectedFiles}" >
+
+                                        </ListView>
+
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Orientation="Vertical">
+                                            <!-- Hesco Text -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <!-- Tagline -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <!-- Company Profile -->
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Copyright Notice -->
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </TabItem>
+
+                            <TabItem Visibility="Hidden" Header="Transmit Models">
+                                <StackPanel  Background="WhiteSmoke"  >
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="578">
+
+                                        <StackPanel Orientation="Vertical" Margin="10">
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Save Options" />
+                                                    <Label Content="Include Links" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkBEMModelsExtEvtModel.ExportLinks}"/>
+                                                    <Label Content="Preserve Worksets" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkBEMModelsExtEvtModel.PreserveWorksets}"/>
+                                                    <Label Content="Compact" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkBEMModelsExtEvtModel.Compact}"/>
+                                                    <Label Content="Audit" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkBEMModelsExtEvtModel.Audit}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel/>
+                                    <StackPanel Orientation="Horizontal"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label>Place your folder path here (option1)</Label>
+                                                <TextBox Name="TMSearchFolderPath" KeyUp="TMSearchFolderPath_KeyUp" Width="300">Search ...</TextBox>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button Name="BEMfollowfolder" Content="files folder (option1)" Click="BEMfollowfolder_Click"  />
+                                        <Button Name="BEMfollowpath" Content="Paths text file (option2)" Click="BEMfollowpath_Click"   />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel  Height="261">
+
+                                            <Button Name="BEMsavein" Content="Save Location" Click="BEMsavein_Click" />
+                                            <Button Name ="BEMDelete" Content="Delete Revit File Path" Click="BEMDelete_Click" />
+                                            <Button Content="Save Models" Command="{Binding AddBEMRvtLnkCommand}"  />
+                                            <Button Content="Export NWCS" Command="{Binding publishRvtLnkCommand}" Width="200" Margin="15"/>
+                                        </StackPanel>
+                                        <ListView x:Name="BEMRvtlst" Foreground="Black" Height="215" Width="516" Margin="10" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding AddBEMModelsExtEvtModel.SelectedFiles}" >
+
+                                        </ListView>
+
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Orientation="Vertical">
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Visibility="Hidden" Header="Revit Schedules">
+                                <StackPanel  Background="WhiteSmoke"  >
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="578">
+
+                                        <StackPanel Orientation="Vertical" Margin="10">
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Export Schedule Title" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkSModelsExtEvtModel.ExportTitle}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel/>
+                                    <StackPanel Orientation="Horizontal"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label>Place your folder path here (option1)</Label>
+                                                <TextBox Name="RSSearchFolderPath" KeyUp="RSSearchFolderPath_KeyUp" Width="300">Search ...</TextBox>
+                                            </StackPanel>
+                                        </Border>
+                                        <Button Name="Sfollowfolder" Content="files folder (option1)" Click="Sfollowfolder_Click"  />
+                                        <Button Name="Sfollowpath" Content="Paths text file (option2)" Click="Sfollowpath_Click"   />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel  Height="261">
+
+                                            <Button Name ="SDelete" Content="Delete Revit Link Path" Click="SDelete_Click" />
+                                            <Button Name ="SSave" Content="Save Folder" Click="SSave_Click" />
+
+                                            <Button Content="Export Schedules" Command="{Binding sRvtLnkCommand}"  />
+                                            <Button Content="Export NWCS" Command="{Binding publishRvtLnkCommand}" Width="200" Margin="15"/>
+                                        </StackPanel>
+                                        <ListView x:Name="SRvtlst" Foreground="Black" Height="215" Width="516" Margin="10" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding AddSModelsExtEvtModel.SelectedFiles}" >
+
+                                        </ListView>
+
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Orientation="Vertical">
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Visibility="Hidden"  Header="Revit Centeral">
+                                <StackPanel  Background="WhiteSmoke"  >
+                                    <Border Background="#FFFAFAFA" BorderThickness="1" CornerRadius="8" Margin="-10 0 0 0" Padding="10" Width="578">
+
+                                        <StackPanel Orientation="Vertical" Margin="10">
+                                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5">
+
+                                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                    <Label Content="Export Schedule Title" />
+                                                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkSModelsExtEvtModel.ExportTitle}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel/>
+                                    <StackPanel Orientation="Horizontal"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label>Place your folder path here (option1)</Label>
+                                                <!--<TextBox Name="RCSearchFolderPath" KeyUp="RCSearchFolderPath_KeyUp" Width="300">Search ...</TextBox>-->
+                                            </StackPanel>
+                                        </Border>
+                                        <Button Name="RCfollowfolder" Content="files folder (option1)" Click="RCfollowfolder_Click"  />
+                                        <Button Name="RCfollowpath" Content="Paths text file (option2)" Click="RCfollowpath_Click"   />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel  Height="261">
+
+                                            <Button Name ="RCDelete" Content="Delete Revit Link Path" Click="RCDelete_Click" />
+                                            <Button Name ="RCSave" Content="Save Folder" Click="RCSave_Click" />
+
+                                            <Button Content="Export Schedules" Command="{Binding RCRvtLnkCommand}"  />
+                                            <Button Content="Export NWCS" Command="{Binding publishRvtLnkCommand}" Width="200" Margin="15"/>
+                                        </StackPanel>
+                                        <ListView x:Name="RCRvtlst" Foreground="Black" Height="215" Width="516" Margin="10" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding AddRCModelsExtEvtModel.SelectedFiles}" >
+
+                                        </ListView>
+
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+
+                                        <StackPanel Orientation="Vertical">
+                                            <TextBlock FontFamily="Segoe UI" FontSize="16" FontWeight="Bold" Foreground="#0070C0">
+            Hesco
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray">
+            YOUR CONSTRUCTION PARTNER
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="Bold" Foreground="Gray">
+            COMPANY PROFILE
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Regular" Foreground="Gray" Margin="10,0,0,0">
+        © Copyright for Hesco made by Marwan Mostafa
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </TabItem>
+
+                        </TabControl>
+                    </Grid>
+                </StackPanel>
+
+
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
+
+
+
+
+<!--<Window x:Class="DWFExporter.View.ZFPView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:DWFExporter.View"
+             mc:Ignorable="d" Height="494" Width="992" ResizeMode="NoResize">
+    <Window.Resources>
+
+
+
+
+        -->
+<!--style definitions-->
+<!--
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#FF00B3FF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontStyle" Value="Oblique"/>
+            <Setter Property="FontWeight" Value="UltraBold"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="BorderBrush" Value="#FF009CFF"/>
+
+            <Setter Property="BorderThickness" Value="5"/>
+
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Opacity" Value="1"/>
+
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="LightGray"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="MinWidth" Value="150"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontStyle" Value="Oblique"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Opacity" Value="1"/>
+
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="MinWidth" Value="50"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontFamily" Value="Century Gothic"/>
+            <Setter Property="FontStyle" Value="Oblique"/>
+            <Setter Property="FontWeight" Value="ExtraBold"/>
+            <Setter Property="Opacity" Value="1"/>
+
+
+        </Style>
+        <Style TargetType="StackPanel">
+            <Setter Property="Margin" Value="5"/>
+
+        </Style>
+    </Window.Resources>
+
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="0*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            -->
+<!--Navis2Rvt-->
+<!--
+            <Border>
+                <Border.Background>
+                    <SolidColorBrush Color="White"/>
+                </Border.Background>
+
+                <TabControl>
+
+
+
+
+                    <TabItem Header="General">
+                        
+                        <StackPanel Background="WhiteSmoke" >
+                            <StackPanel Orientation="Horizontal">
+
+                                <StackPanel Orientation="Vertical">
+                                    <StackPanel Orientation="Horizontal">
+
+
+                                        <Label Content="Export Settings" ></Label>
+                                        <Border Background="White" BorderThickness="5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="DWF" />
+                                                <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkRvtLnksExtEvtModel.exportDWF}"/>
+                                                <Label Content="DWFX" />
+                                                <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkRvtLnksExtEvtModel.exportDWFx}"/>
+                                                <Label Content="Links" />
+                                                <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkRvtLnksExtEvtModel.exportLinks}"/>
+
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Label Content="Export Site Locations"></Label>
+                                        <Border Background="White" BorderThickness="5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="Export Site Locations" />
+                                                <CheckBox VerticalAlignment="Center" IsChecked="{Binding LinkRvtLnksExtEvtModel.ExportSites}"/>
+                                                <Label>Splitter Charachter</Label>
+                                                <TextBox MinWidth="40" Text="{Binding LinkRvtLnksExtEvtModel.Splitter}"/>
+                                                <Label>Division Number</Label>
+                                                <Slider  Width="100" Height="25" Orientation="Horizontal" HorizontalAlignment="Left" 
+IsSnapToTickEnabled="True" Maximum="10" TickPlacement="BottomRight" 
+AutoToolTipPlacement="BottomRight" AutoToolTipPrecision="1" 
+Ticks="0 , 1, 2, 3, 4, 5, 6 , 7 , 8 , 9 , 10 " Value="{Binding LinkRvtLnksExtEvtModel.Division}"/>
+
+                                            </StackPanel>
+                                        </Border>
+
+                                    </StackPanel>
+
+
+                                    -->
+<!--<TextBox MinWidth="40" Text="{Binding LinkRvtLnksExtEvtModel.Division}"/>-->
+<!--
+
+
+
+
+
+
+                                </StackPanel>
+
+                                -->
+<!--<Button ToolTip="Get Path for your Current Document"  Content="Open Model path" Command="{Binding OpenModelpathCommand}" Width="200" Margin="30"/>-->
+
+<!--<TextBlock Width="500" Height="30" Text="{Binding GetFilePathExtEvt.path}" Foreground="White"/>-->
+<!--
+                            </StackPanel>
+                            
+                            <StackPanel/>
+                            <StackPanel Orientation="Horizontal"/>
+                            <StackPanel Orientation="Horizontal"/>
+                            <StackPanel Orientation="Horizontal" Height="191">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal"/>
+                                    <Button Content="Open Current File Location" Click="Button_Click"  Width="200" />
+                                    <Button Name="savein" Content="Save Location" Click="savein_Click" Width="200"/>
+                                    <Button Content="Export" Command="{Binding AddRvtLnkCommand}" Width="200" />
+                                    -->
+<!--<Button Content="Export NWCS" Command="{Binding publishRvtLnkCommand}" Width="200" Margin="15"/>-->
+<!--
+                                </StackPanel>
+                                <ListView x:Name="viewlst" Foreground="Black" Height="182" Width="326" Margin="10" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding LinkRvtLnksExtEvtModel.viewModels}" >
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="{Binding view.Name}"></Label>
+                                                <CheckBox IsChecked="{Binding isSelected}"></CheckBox>
+                                            </StackPanel>
+                                     
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <ListView x:Name="sheetlst" Foreground="Black" Height="167" Width="379" SelectionMode="Single" VerticalContentAlignment="Top"   ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False" ItemsSource= "{Binding LinkRvtLnksExtEvtModel.sheetModels}" >
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="{Binding viewSheet.Name}"></Label>
+                                                <CheckBox IsChecked="{Binding isSelected}"></CheckBox>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </TabItem>
+
+                </TabControl>
+
+
+            </Border>
+        </Grid>
+
+        -->
+<!--</TabItem>
+
+        </TabControl>-->
+<!--
+
+
+    </Grid>
+</Window>-->
